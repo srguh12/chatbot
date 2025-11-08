@@ -1,0 +1,187 @@
+{
+  "users": {
+    "6a3a4d35-fb75-4d41-afb4-d6a5a80c9bf1": {
+      "profile": {
+        "name": null,
+        "career": null,
+        "job": null,
+        "likes": [],
+        "dislikes": []
+      },
+      "history": [
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760623672633
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760623672635
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760623680398
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760623680400
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760623763994
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760623763997
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760623896533
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760623896534
+        },
+        {
+          "role": "user",
+          "text": "hola",
+          "ts": 1760624081173
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760624081177
+        },
+        {
+          "role": "user",
+          "text": "ada",
+          "ts": 1760624086832
+        },
+        {
+          "role": "user",
+          "text": "aasasa",
+          "ts": 1760624157849
+        },
+        {
+          "role": "user",
+          "text": "hola",
+          "ts": 1760624480915
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760624480918
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760624722322
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760624722325
+        },
+        {
+          "role": "user",
+          "text": "hola",
+          "ts": 1760625001055
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760625001058
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760633431866
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760633431869
+        },
+        {
+          "role": "user",
+          "text": "Que puedes hacer?",
+          "ts": 1760633444444
+        },
+        {
+          "role": "bot",
+          "text": "Puedo responder saludos y buscar artículos. Dime: \"Busca artículos sobre ingeniería civil\"; luego pide \"más\" para paginar.",
+          "ts": 1760633444445
+        },
+        {
+          "role": "user",
+          "text": "Como estas?",
+          "ts": 1760633454255
+        },
+        {
+          "role": "bot",
+          "text": "Estoy bien, ¿y tú?",
+          "ts": 1760633454256
+        },
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760633461630
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760633461632
+        }
+      ]
+    },
+    "local-test": {
+      "profile": {
+        "name": null,
+        "career": null,
+        "job": null,
+        "likes": [],
+        "dislikes": []
+      },
+      "history": [
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760624526719
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760624526722
+        }
+      ]
+    },
+    "e27407c0-0db3-491a-9fd5-159d6eb33712": {
+      "profile": {
+        "name": null,
+        "career": null,
+        "job": null,
+        "likes": [],
+        "dislikes": []
+      },
+      "history": [
+        {
+          "role": "user",
+          "text": "Hola",
+          "ts": 1760625227427
+        },
+        {
+          "role": "bot",
+          "text": "¡Hola!",
+          "ts": 1760625227431
+        }
+      ]
+    }
+  }
+}

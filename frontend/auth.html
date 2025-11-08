@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienvenido al Chatbot - Regístrate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --primary:#0b5ed7; --bg1:#a1c4fd; --bg2:#c2e9fb; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:'Roboto',Arial,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 100%); }
+    .container{ width:100%; max-width:960px; padding:20px; }
+    .hero{ text-align:center; color:#0a2558; margin-bottom:18px; }
+    .hero h1{ font-size:2.2rem; margin:0 0 8px; font-weight:800; color:#0b5ed7; text-shadow:0 2px 8px rgba(0,0,0,0.10); }
+    .hero p{ margin:0; color:#234; }
+    .card{ display:grid; grid-template-columns: 1.1fr 1fr; gap:18px; background:rgba(255,255,255,0.98); border-radius:18px; box-shadow:0 16px 36px rgba(0,0,0,0.15), 0 2px 10px rgba(0,0,0,0.06); padding:18px; }
+    .left{ padding:12px; }
+    .right{ padding:12px; border-left:1px solid #e8eef9; }
+    .tabs{ display:flex; gap:10px; margin-bottom:12px; }
+    .tab{ flex:1; padding:10px; border:1px solid #cfe2ff; background:#e9f2ff; color:#0b5ed7; border-radius:10px; cursor:pointer; text-align:center; font-weight:600; }
+    .tab.active{ background:#0b5ed7; color:#fff; }
+    .form{ display:none; }
+    .form.active{ display:block; }
+    .field{ margin-bottom:10px; }
+    .field label{ display:block; margin-bottom:6px; color:#123; font-weight:600; }
+    .field input{ width:100%; padding:12px; border:1.5px solid #bdbdbd; border-radius:10px; background:#f8fafc; }
+    .btn{ display:inline-block; width:100%; padding:12px; border:none; border-radius:10px; cursor:pointer; font-weight:700; }
+    .btn-primary{ background:#0b5ed7; color:#fff; }
+    .btn-google{ background:#fff; color:#333; border:1px solid #e5e9f2; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .muted{ color:#666; font-size:0.92rem; text-align:center; }
+    .alert{ background:#fff3cd; border:1px solid #ffec9e; color:#6d5200; padding:8px 10px; border-radius:8px; margin-bottom:10px; display:none; }
+    .success{ background:#d1e7dd; border:1px solid #badbcc; color:#0f5132; display:none; padding:8px 10px; border-radius:8px; margin-bottom:10px; }
+    .link{ color:var(--primary); cursor:pointer; }
+    @media (max-width: 840px){ .card{ grid-template-columns:1fr; } .right{ border-left:none; border-top:1px solid #e8eef9; } }
+  </style>
+  <script>
+    // Si ya hay sesión, redirige al chat
+    (async function(){
+      try{ const r = await fetch('http://localhost:3001/api/auth/me', { credentials:'include' }); if(r.ok){ const d=await r.json(); if(d.user){ window.location.href='index.html'; } } }catch{}
+    })();
+  </script>
+  </head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Bienvenido al Chatbot, ¡Regístrate!</h1>
+      <p>Accede con tu cuenta para comenzar a chatear.</p>
+    </div>
+    <div class="card">
+      <div class="left">
+        <div class="tabs">
+          <button id="tab-login" class="tab active">Iniciar sesión</button>
+          <button id="tab-register" class="tab">Registrarse</button>
+        </div>
+        <div id="msg-error" class="alert"></div>
+        <div id="msg-ok" class="success"></div>
+
+        <form id="form-login" class="form active" autocomplete="on">
+          <div class="field"><label>Email</label><input type="email" id="login-email" required></div>
+          <div class="field"><label>Contraseña</label><input type="password" id="login-password" required></div>
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+
+        <form id="form-register" class="form" autocomplete="on">
+          <div class="field"><label>Nombre</label><input type="text" id="reg-name" minlength="2" required></div>
+          <div class="field"><label>Email</label><input type="email" id="reg-email" required></div>
+          <div class="field"><label>Contraseña (mín. 6)</label><input type="password" id="reg-password" minlength="6" required></div>
+          <button type="submit" class="btn btn-primary">Crear cuenta</button>
+        </form>
+      </div>
+      <div class="right">
+        <button id="btn-google" class="btn btn-google" title="Próximamente">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303C33.582,32.658,29.197,36,24,36c-6.627,0-12-5.373-12-12s5.373-12,12-12 c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20 c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,16.108,18.961,13,24,13c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657 C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.136,0,9.86-1.971,13.409-5.181l-6.191-5.238C29.211,35.091,26.715,36,24,36 c-5.176,0-9.549-3.317-11.289-7.946l-6.545,5.036C9.48,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-1.678,4.658-6.063,8-11.303,8c-6.627,0-12-5.373-12-12 s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24 s8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+          <span>Registrarse con Google</span>
+        </button>
+        <p class="muted" style="margin-top:10px;">Funcionalidad de Google disponible al configurar OAuth (opcional).</p>
+        <hr style="margin:14px 0; border:none; border-top:1px solid #e8eef9;">
+        <p class="muted">¿Ya tienes cuenta? <span id="link-login" class="link">Inicia sesión</span>. ¿Eres nuevo? <span id="link-register" class="link">Regístrate</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+    const tabLogin = $('#tab-login');
+    const tabRegister = $('#tab-register');
+    const formLogin = $('#form-login');
+    const formRegister = $('#form-register');
+    const msgErr = $('#msg-error');
+    const msgOk = $('#msg-ok');
+    const API = `${location.protocol}//${location.hostname}:3001`;
+
+    function showTab(which){
+      const login = which==='login';
+      tabLogin.classList.toggle('active', login);
+      tabRegister.classList.toggle('active', !login);
+      formLogin.classList.toggle('active', login);
+      formRegister.classList.toggle('active', !login);
+      msgErr.style.display='none'; msgOk.style.display='none';
+    }
+    tabLogin.addEventListener('click', ()=>showTab('login'));
+    tabRegister.addEventListener('click', ()=>showTab('register'));
+    $('#link-login').addEventListener('click', ()=>showTab('login'));
+    $('#link-register').addEventListener('click', ()=>showTab('register'));
+
+    function setErr(text){ msgErr.textContent=text; msgErr.style.display='block'; msgOk.style.display='none'; }
+    function setOk(text){ msgOk.textContent=text; msgOk.style.display='block'; msgErr.style.display='none'; }
+
+    formLogin.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      try{
+        const r = await fetch(API + '/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ email, password })});
+        const d = await r.json();
+        if(!r.ok) return setErr(d.error || 'Credenciales inválidas');
+        setOk('¡Bienvenido! Redirigiendo...');
+        setTimeout(()=> location.href='index.html', 600);
+      }catch{ setErr('Error de red.'); }
+    });
+
+    formRegister.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      try{
+        const r = await fetch(API + '/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ name, email, password })});
+        const d = await r.json();
+        if(!r.ok) return setErr((d.errors && d.errors[0]?.msg) || d.error || 'Error al registrarse');
+        setOk('Cuenta creada. Redirigiendo...');
+        setTimeout(()=> location.href='index.html', 700);
+      }catch{ setErr('Error de red.'); }
+    });
+
+    document.getElementById('btn-google').addEventListener('click', ()=>{
+      alert('Registro con Google: configura OAuth en el backend para habilitarlo.');
+    });
+  </script>
+</body>
+</html>

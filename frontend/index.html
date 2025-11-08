@@ -1,0 +1,262 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot - Gestión de Información y Atención al Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --sidebar-w: 380px; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Roboto', Arial, sans-serif; min-height: 100vh; margin: 0; background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); display: flex; align-items: flex-start; justify-content: flex-start; }
+    .layout { display: grid; grid-template-columns: var(--sidebar-w) 1fr; gap: 18px; width: 100%; padding: 0 20px 0 0; align-items: flex-start; }
+
+    /* Sidebar izquierda grande */
+    .sidebar { width: var(--sidebar-w); height: 100vh; background: rgba(255,255,255,0.98); border-radius: 0 18px 18px 0; box-shadow: 0 12px 32px rgba(0,0,0,0.12), 0 1.5px 8px rgba(0,0,0,0.06); padding: 12px; overflow-y: auto; transition: transform .25s ease; position: sticky; top: 0; left: 0; }
+    .sidebar.collapsed { transform: translateX(-100%); padding:0; }
+    .sb-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .sb-title { font-weight:700; color:#0b5ed7; }
+    .sb-actions { display:flex; gap:8px; }
+    .sb-actions button { border:1px solid #cfe2ff; background:#e9f2ff; color:#0b5ed7; padding:6px 10px; border-radius:8px; cursor:pointer; }
+    .conv-list { list-style:none; padding:0; margin:0; }
+    .conv-item { display:flex; justify-content:space-between; align-items:center; padding:10px; margin-bottom:10px; background:#f6f9ff; border:1px solid #e5edf9; border-radius:10px; cursor:pointer; }
+    .conv-item:hover { background:#eef5ff; }
+    .conv-meta { display:flex; flex-direction:column; gap:2px; }
+    .conv-title { font-weight:600; color:#0b5ed7; font-size:0.95em; }
+    .conv-time { color:#6c757d; font-size:0.82em; }
+    .conv-menu { position:relative; }
+    .btn-dots2 { background:transparent; border:none; font-size:18px; line-height:1; cursor:pointer; color:#6c757d; padding:4px 6px; }
+    .menu-popup2 { position:absolute; right:0; top:20px; background:#fff; border:1px solid #e5edf9; box-shadow:0 6px 16px rgba(0,0,0,0.12); border-radius:8px; display:none; z-index:20; }
+    .menu-popup2 button { display:block; padding:8px 12px; width:100%; background:#fff; border:none; text-align:left; cursor:pointer; }
+    .menu-popup2 button:hover { background:#f6f9ff; }
+    .show-sidebar { position: fixed; left: 14px; top: 14px; z-index: 50; border:none; background:#0b5ed7; color:#fff; border-radius:20px; padding:8px 12px; box-shadow:0 6px 14px rgba(0,0,0,0.15); cursor:pointer; display:none; }
+
+    /* Chat centrado y tamaño justo */
+    .chat { background: rgba(255,255,255,0.98); border-radius: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.18), 0 1.5px 8px rgba(0,0,0,0.08); padding: 0 0 24px 0; width: 680px; margin: 0 auto; }
+    .header { background: linear-gradient(90deg, #007bff 60%, #00c6ff 100%); border-radius: 22px 22px 0 0; padding: 28px 0 18px 0; text-align: center; color: #fff; position: relative; }
+    .logo { display:flex; align-items:center; justify-content:center; margin-bottom: 8px; }
+    .logo .bot-svg { width: 54px; height: 54px; margin-right: 12px; background: #fff; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.10); display:flex; align-items:center; justify-content:center; }
+    .title { font-size: 2em; font-weight: 700; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    .desc { color: #e3e3e3; font-size: 1.08em; margin-bottom: 0; text-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .header .header-actions { position:absolute; right:10px; top:10px; }
+    .header .header-actions .btn-dots { background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer; }
+    .menu-popup { position:absolute; right:0; top:28px; background:#fff; border:1px solid #e5edf9; box-shadow:0 6px 16px rgba(0,0,0,0.12); border-radius:8px; display:none; z-index:20; }
+    .menu-popup button { display:block; padding:8px 12px; width:180px; background:#fff; border:none; text-align:left; cursor:pointer; }
+    .menu-popup button:hover { background:#f6f9ff; }
+
+    .messages { height: 520px; overflow-y: auto; border: none; border-radius: 0 0 14px 14px; padding: 22px 18px 12px 18px; background: linear-gradient(135deg, #f4f8fb 60%, #e3f0ff 100%); margin-bottom: 14px; display: flex; flex-direction: column; }
+    .input-area { display:flex; align-items:center; gap:12px; padding: 0 18px 6px 18px; }
+    .input-area input { flex:1; padding:13px; border:1.5px solid #bdbdbd; border-radius:10px; font-size:1em; background:#f8fafc; transition:border .2s, box-shadow .2s; box-shadow:0 1px 4px rgba(0,0,0,0.04); }
+    .input-area input:focus { border:1.5px solid #007bff; outline:none; box-shadow:0 2px 8px rgba(0,123,255,0.10); }
+    .input-area button { padding: 13px 26px; border: none; background: linear-gradient(90deg, #007bff 60%, #00c6ff 100%); color:#fff; border-radius: 10px; cursor:pointer; font-weight:700; font-size:1em; box-shadow:0 2px 8px rgba(0,123,255,0.10); transition: background .2s, box-shadow .2s; }
+    .input-area button:hover { background: linear-gradient(90deg, #0056b3 60%, #0096c7 100%); box-shadow:0 4px 16px rgba(0,123,255,0.13); }
+    .message { display:flex; align-items:flex-start; gap:8px; margin-bottom:16px; }
+    .bubble { padding: 12px 18px; border-radius:20px; max-width:85%; min-width: 140px; white-space: normal; word-break: normal; overflow-wrap: break-word; font-size:1.05em; box-shadow:0 2px 8px rgba(0,0,0,0.06); position:relative; }
+    .user .bubble { background: linear-gradient(90deg, #e3f0ff 80%, #c2e9fb 100%); color:#007bff; margin-left:auto; border-bottom-right-radius:6px; }
+    .bot .bubble { background: linear-gradient(90deg, #eafbe7 80%, #d2f8d2 100%); color:#28a745; margin-right:auto; border-bottom-left-radius:6px; }
+    .avatar { width:38px; height:38px; border-radius:50%; margin-right:6px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,0.10); display:flex; align-items:center; justify-content:center; }
+    .user .avatar { display:none; }
+    .timestamp { font-size:0.8em; color:#888; margin-left:10px; align-self:flex-end; }
+
+    @media (max-width: 1024px){ .layout{ grid-template-columns: 1fr; max-width: 740px; } .sidebar{ margin-left: 0; } .show-sidebar{ display:none !important; } }
+  </style>
+</head>
+<body>
+  <button class="show-sidebar" id="show-sidebar">Mostrar Conversaciones</button>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-header">
+        <div class="sb-title">Conversaciones</div>
+        <div class="sb-actions">
+            <br>
+          <button id="toggle-sidebar" title="Ocultar">Ocultar Conversaciones</button>
+          <button id="new-conv" title="Nueva conversación">Nueva Conversación</button>
+        </div>
+      </div>
+      <ul class="conv-list" id="conv-list"></ul>
+    </aside>
+
+    <div class="chat" id="chat">
+      <div class="header">
+        <div class="logo">
+          <span class="bot-svg">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="19" cy="19" r="19" fill="#e3f0ff"/>
+              <ellipse cx="19" cy="23" rx="11" ry="7" fill="#fff"/>
+              <ellipse cx="19" cy="15" rx="8" ry="7" fill="#007bff"/>
+              <circle cx="15.5" cy="15.5" r="1.5" fill="#fff"/>
+              <circle cx="22.5" cy="15.5" r="1.5" fill="#fff"/>
+              <rect x="16" y="20" width="6" height="2" rx="1" fill="#007bff"/>
+            </svg>
+          </span>
+          <span class="title">Asistente Virtual</span>
+        </div>
+        <div class="desc">Hola!, Soy tu asistente virtual, ¿Qué quieres buscar hoy?</div>
+        <div class="header-actions">
+          <button class="btn-dots" id="chat-menu" title="Opciones">⋮</button>
+          <div class="menu-popup" id="chat-menu-popup">
+            <button id="btn-new-conv">Nueva conversación</button>
+            <button id="btn-del-conv">Eliminar conversación</button>
+          </div>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div id="typing-indicator" style="display:none; color:#888; font-style:italic; margin-left:22px; margin-bottom:8px;">El bot está escribiendo...</div>
+      <form class="input-area" id="chat-form">
+        <input type="text" id="user-input" placeholder="Escribe tu mensaje..." autocomplete="off" required />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Si no hay sesión, enviar a la pantalla de acceso
+    (async function(){
+      try{
+        const API = `${location.protocol}//${location.hostname}:3001`;
+        const r = await fetch(`${API}/api/auth/me`, { credentials:'include' });
+        if(!r.ok){ window.location.href = 'auth.html'; return; }
+        const d = await r.json(); if(!d.user){ window.location.href='auth.html'; }
+      }catch{ window.location.href='auth.html'; }
+    })();
+
+    const messagesDiv = document.getElementById('messages');
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+    const typingIndicator = document.getElementById('typing-indicator');
+
+    // Sidebar logic
+    const sidebar = document.getElementById('sidebar');
+    const toggleSidebarBtn = document.getElementById('toggle-sidebar');
+    const showSidebarBtn = document.getElementById('show-sidebar');
+    const SB_KEY = 'chatbot_sidebar_open_v1';
+    function isOpen(){ return localStorage.getItem(SB_KEY) !== 'false'; }
+    function applySidebar(open){ sidebar.classList.toggle('collapsed', !open); showSidebarBtn.style.display = open ? 'none' : 'inline-block'; localStorage.setItem(SB_KEY, open? 'true':'false'); }
+    applySidebar(isOpen());
+    toggleSidebarBtn.addEventListener('click', ()=> applySidebar(false));
+    showSidebarBtn.addEventListener('click', ()=> applySidebar(true));
+
+    // Client id
+    const CLIENT_KEY = 'chatbot_client_id_v1';
+    function getClientId(){ try{ let id = localStorage.getItem(CLIENT_KEY); if(!id){ id = (crypto.randomUUID? crypto.randomUUID(): (Date.now()+'-'+Math.random())); localStorage.setItem(CLIENT_KEY,id);} return id; }catch{ return 'anon-'+Date.now(); } }
+    const CLIENT_ID = getClientId();
+
+    // Conversations local store
+    const CONV_KEY = 'chatbot_conversations_v2';
+    const ACTIVE_KEY = 'chatbot_active_conversation';
+    const convListEl = document.getElementById('conv-list');
+    const newConvBtn = document.getElementById('new-conv');
+    const chatMenuBtn = document.getElementById('chat-menu');
+    const chatMenuPopup = document.getElementById('chat-menu-popup');
+    const btnNewConv = document.getElementById('btn-new-conv');
+    const btnDelConv = document.getElementById('btn-del-conv');
+
+    function genId(){ return (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+ '-' + Math.random())); }
+    function loadConvs(){ try { return JSON.parse(localStorage.getItem(CONV_KEY)||'[]'); } catch { return []; } }
+    function saveConvs(convs){ localStorage.setItem(CONV_KEY, JSON.stringify(convs)); }
+    function getActiveId(){ return localStorage.getItem(ACTIVE_KEY) || null; }
+    function setActiveId(id){ localStorage.setItem(ACTIVE_KEY, id); }
+
+    function createConversation(title){
+      const id = genId();
+      const conv = { id, title: title || 'Conversación', createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+      const convs = loadConvs(); convs.unshift(conv); saveConvs(convs); setActiveId(id); renderConvList(); renderConversation(conv); return conv;
+    }
+
+    function renderConvList(){
+      const convs = loadConvs(); const active = getActiveId();
+      convListEl.innerHTML = '';
+      if (!convs.length){ const li=document.createElement('li'); li.className='conv-item'; li.textContent='Sin conversaciones'; convListEl.appendChild(li); return; }
+      convs.forEach(conv => {
+        const li = document.createElement('li'); li.className='conv-item'; li.dataset.id = conv.id;
+        const meta = document.createElement('div'); meta.className='conv-meta';
+        const t = document.createElement('div'); t.className='conv-title'; t.textContent = conv.title || 'Conversación';
+        const ts = document.createElement('div'); ts.className='conv-time'; ts.textContent = new Date(conv.updatedAt).toLocaleString();
+        meta.appendChild(t); meta.appendChild(ts);
+        const menu = document.createElement('div'); menu.className='conv-menu';
+        const btn = document.createElement('button'); btn.className='btn-dots2'; btn.innerText='⋮'; btn.title='Más';
+        const popup = document.createElement('div'); popup.className='menu-popup2';
+        const delBtn = document.createElement('button'); delBtn.textContent='Eliminar';
+        delBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); deleteConversation(conv.id); hideAllMenus(); });
+        popup.appendChild(delBtn); menu.appendChild(btn); menu.appendChild(popup);
+        btn.addEventListener('click', (ev)=>{ ev.stopPropagation(); hideAllMenus(); popup.style.display = popup.style.display==='block'?'none':'block'; });
+        li.appendChild(meta); li.appendChild(menu);
+        if (conv.id === active){ li.style.outline = '2px solid #0b5ed7'; }
+        li.addEventListener('click', ()=>{ setActiveId(conv.id); renderConversationId(conv.id); hideAllMenus(); });
+        convListEl.appendChild(li);
+      });
+    }
+
+    function hideAllMenus(){ document.querySelectorAll('.menu-popup2,.menu-popup').forEach(m=> m.style.display='none'); }
+    document.addEventListener('click', hideAllMenus);
+
+    function getConversation(id){ return loadConvs().find(c=>c.id===id) || null; }
+    function upsertConversation(conv){ const convs = loadConvs(); const idx = convs.findIndex(c=>c.id===conv.id); if(idx>=0){ convs[idx]=conv; } else { convs.unshift(conv); } saveConvs(convs); }
+    function deleteConversation(id){ const convs = loadConvs().filter(c=>c.id!==id); saveConvs(convs); if(getActiveId()===id){ setActiveId(convs[0]?.id || ''); } renderConvList(); const active=getActiveId(); if(active){ renderConversationId(active);} else { messagesDiv.innerHTML=''; }}
+
+    function renderConversation(conv){ messagesDiv.innerHTML=''; (conv.messages||[]).forEach(m=> appendMessage(m.sender, m.text)); }
+    function renderConversationId(id){ const conv=getConversation(id); if(conv){ renderConversation(conv); } }
+
+    function currentConversation(){ const id = getActiveId(); if(!id) return null; return getConversation(id); }
+
+    function addMessageToConv(sender, text){ let conv = currentConversation(); if(!conv){ conv = createConversation(); }
+      conv.messages.push({ sender, text, ts: Date.now() });
+      if (!conv.title || conv.title==='Conversación'){
+        const firstUser = conv.messages.find(m=>m.sender==='user');
+        if (firstUser){ conv.title = (firstUser.text.length>40? firstUser.text.slice(0,40)+'…' : firstUser.text); }
+      }
+      conv.updatedAt = Date.now(); upsertConversation(conv); renderConvList(); setActiveId(conv.id);
+    }
+
+    newConvBtn?.addEventListener('click', ()=>{ createConversation(); });
+    btnNewConv?.addEventListener('click', ()=>{ createConversation(); chatMenuPopup.style.display='none'; });
+    btnDelConv?.addEventListener('click', ()=>{ const id=getActiveId(); if(id){ if(confirm('¿Eliminar la conversación actual?')) deleteConversation(id); } chatMenuPopup.style.display='none'; });
+    document.getElementById('chat-menu')?.addEventListener('click', (e)=>{ e.stopPropagation(); hideAllMenus(); chatMenuPopup.style.display = chatMenuPopup.style.display==='block'?'none':'block'; });
+
+    // Utilidad de hora
+    function getTime(){ const now = new Date(); return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+
+    function appendMessage(sender, text){
+      const msgDiv = document.createElement('div'); msgDiv.className = 'message ' + sender;
+      if (sender === 'bot'){
+        const av = document.createElement('span'); av.className='avatar'; av.innerHTML = `
+          <svg width="28" height="28" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="19" cy="19" r="19" fill="#e3f0ff"></circle>
+            <ellipse cx="19" cy="23" rx="11" ry="7" fill="#fff"></ellipse>
+            <ellipse cx="19" cy="15" rx="8" ry="7" fill="#007bff"></ellipse>
+            <circle cx="15.5" cy="15.5" r="1.5" fill="#fff"></circle>
+            <circle cx="22.5" cy="15.5" r="1.5" fill="#fff"></circle>
+            <rect x="16" y="20" width="6" height="2" rx="1" fill="#007bff"></rect>
+          </svg>`; msgDiv.appendChild(av);
+      }
+      const bubble = document.createElement('div'); bubble.className='bubble';
+      const prefix = sender === 'user' ? '<strong>Tú:</strong> ' : '<strong>Bot:</strong> ';
+      bubble.innerHTML = `${prefix}${text} <span class="timestamp">${getTime()}</span>`;
+      msgDiv.appendChild(bubble);
+      messagesDiv.appendChild(msgDiv); messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // Mensaje de bienvenida e inicialización de lista
+    window.onload = function(){
+      appendMessage('bot', '¡Hola! Soy tu asistente virtual. Ejemplos: "¿Cuál es el horario de atención?", "¿Dónde están ubicados?", "¿Qué métodos de pago aceptan?"');
+      if(!getActiveId()){ createConversation(); }
+      renderConvList(); const id=getActiveId(); if(id){ renderConversationId(id); }
+    };
+
+    // Envío al backend
+    chatForm.addEventListener('submit', function(e){
+      e.preventDefault(); const text = userInput.value.trim(); if(!text) return;
+      appendMessage('user', text); addMessageToConv('user', text); userInput.value=''; typingIndicator.style.display='block';
+      const API = `${location.protocol}//${location.hostname}:3001`;
+      fetch(`${API}/api/chat`, { method:'POST', headers:{ 'Content-Type':'application/json' }, credentials: 'include', body: JSON.stringify({ message: text, clientId: CLIENT_ID }) })
+        .then(r=>r.json())
+        .then(data=>{ setTimeout(()=>{ typingIndicator.style.display='none'; const reply = data.response || 'No hay respuesta del bot.'; appendMessage('bot', reply); addMessageToConv('bot', reply); }, 400); })
+        .catch(()=>{ typingIndicator.style.display='none'; appendMessage('bot','Error al conectar con el servidor.'); });
+    });
+
+    // (La lógica de autenticación se maneja en auth.html y aquí solo se valida sesión para redirigir)
+  </script>
+</body>
+</html>
